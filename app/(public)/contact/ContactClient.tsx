@@ -4,15 +4,13 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import { useLocale } from "@/lib/i18n-simple";
-import { useAddContact } from "@/hooks/use-contact";
 import { toast } from "sonner";
 
 export default function ContactClient() {
   const { t } = useLocale();
-  const { mutate: addContact, isPending } = useAddContact();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -20,6 +18,7 @@ export default function ContactClient() {
     subject: "",
     message: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -30,39 +29,72 @@ export default function ContactClient() {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     // Validation
     if (
-      !formData.name ||
-      !formData.email ||
-      !formData.subject ||
-      !formData.message
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.subject.trim() ||
+      !formData.message.trim()
     ) {
-      toast.error("Semua field harus diisi!");
+      toast.error(t.contact.required);
       return;
     }
 
     // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
-      toast.error("Email tidak valid!");
+      toast.error(t.contact.invalidEmail);
       return;
     }
 
-    // Submit to Firestore
-    addContact(formData, {
-      onSuccess: () => {
-        // Reset form
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
+    if (!accessKey) {
+      toast.error(t.contact.missingKey);
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const payload = new FormData();
+      payload.append("access_key", accessKey);
+      payload.append("name", formData.name);
+      payload.append("email", formData.email);
+      payload.append("subject", formData.subject);
+      payload.append("message", formData.message);
+      // Honeypot (hidden)
+      payload.append("botcheck", "");
+
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: payload,
+      });
+
+      let data: { success?: boolean; message?: string } = {};
+      try {
+        data = await response.json();
+      } catch {
+        data = {};
+      }
+
+      if (response.ok && data.success) {
+        toast.success(t.contact.success);
         setFormData({
           name: "",
           email: "",
           subject: "",
           message: "",
         });
-      },
-    });
+      } else {
+        toast.error(data.message || t.contact.error);
+      }
+    } catch {
+      toast.error(t.contact.networkError);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -84,7 +116,8 @@ export default function ContactClient() {
                   placeholder={t.contact.namePlaceholder}
                   value={formData.name}
                   onChange={handleChange}
-                  disabled={isPending}
+                  disabled={isSubmitting}
+                  required
                 />
               </div>
               <div className="space-y-2">
@@ -95,7 +128,8 @@ export default function ContactClient() {
                   placeholder={t.contact.emailPlaceholder}
                   value={formData.email}
                   onChange={handleChange}
-                  disabled={isPending}
+                  disabled={isSubmitting}
+                  required
                 />
               </div>
             </div>
@@ -106,7 +140,8 @@ export default function ContactClient() {
                 placeholder={t.contact.subjectPlaceholder}
                 value={formData.subject}
                 onChange={handleChange}
-                disabled={isPending}
+                disabled={isSubmitting}
+                required
               />
             </div>
             <div className="space-y-2">
@@ -117,12 +152,22 @@ export default function ContactClient() {
                 className="min-h-[150px]"
                 value={formData.message}
                 onChange={handleChange}
-                disabled={isPending}
+                disabled={isSubmitting}
+                required
               />
             </div>
+            {/* Honeypot */}
+            <input
+              type="text"
+              name="botcheck"
+              tabIndex={-1}
+              autoComplete="off"
+              style={{ display: "none" }}
+              aria-hidden="true"
+            />
             <div className="flex justify-end">
-              <InteractiveHoverButton type="submit" disabled={isPending}>
-                {isPending ? "Mengirim..." : t.contact.sendButton}
+              <InteractiveHoverButton type="submit" disabled={isSubmitting}>
+                {isSubmitting ? t.contact.sending : t.contact.sendButton}
               </InteractiveHoverButton>
             </div>
           </form>
