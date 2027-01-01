@@ -80,9 +80,11 @@ function ControlsBridge({
 }
 
 export function CertificateModal(props: CertificateModalProps) {
+  // Inner reads window during render, so it must not render on the server.
+  if (!props.open) return null;
   return (
     <CertificateModalInner
-      key={`${props.open ? "open" : "closed"}:${props.certificate?.image ?? ""}`}
+      key={props.certificate?.image ?? ""}
       {...props}
     />
   );

@@ -100,7 +100,7 @@ export default function HomePage() {
                         className="cursor-pointer flex items-center gap-2"
                       >
                         <IconDownload size={16} />
-                        <span>CV {cv.language}</span>
+                        <span>{cv.language}</span>
                       </a>
                     </DropdownMenuItem>
                   ))}
