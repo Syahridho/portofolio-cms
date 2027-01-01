@@ -77,6 +77,7 @@ CREATE TABLE user_projects (
   live_demo TEXT,
   figma_url TEXT
 );
+-- Setelah file ini, jalankan docs/migrations/2027-01-01-project-sort-order.sql
 
 -- Certificates (replaces Firestore userProfile/certificates → items array)
 CREATE TABLE user_certificates (

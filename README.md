@@ -86,12 +86,15 @@ bun install
 
 1. Create a new project at [supabase.com](https://supabase.com)
 2. Go to Project Settings → API to get your credentials
-3. Run the database schema from [`docs/supabase-schema.sql`](docs/supabase-schema.sql:1) in the Supabase SQL Editor
+3. Run the database schema from [`docs/supabase-schema.sql`](docs/supabase-schema.sql:1) in the Supabase SQL Editor, then the files in [`docs/migrations/`](docs/migrations/)
 4. Create a `.env.local` file in the root directory:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+# Server only
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+SESSION_SECRET=random_string_of_at_least_32_bytes
 ```
 
 ### 4. Run the Development Server
@@ -217,6 +220,9 @@ All UI components are located in [`components/ui/`](components/ui/) and can be c
 3. Add environment variables:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `SESSION_SECRET`
+   - `ADMIN_SECRET`
 4. Deploy!
 
 ### Other Platforms

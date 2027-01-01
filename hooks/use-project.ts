@@ -1,3 +1,4 @@
+import { reorderProjects } from "@/app/actions/projects";
 import {
   addUserProject,
   deleteUserProject,
@@ -65,6 +66,29 @@ export const useUpdateProject = () => {
     onError: (error) => {
       console.error(error);
       toast.error("Gagal memperbarui project");
+    },
+  });
+};
+
+export const useReorderProjects = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (items: UserProject[]) => {
+      const { error } = await reorderProjects(items.map((p) => p.id));
+      if (error) throw new Error(error);
+    },
+    onSuccess: (_, items) => {
+      queryClient.setQueryData(["user-projects"], { items });
+      toast.success("Urutan proyek tersimpan");
+      return queryClient.invalidateQueries({ queryKey: ["user-projects"] });
+    },
+    onError: (error) => {
+      console.error(error);
+      toast.error("Gagal menyimpan, urutan sebelumnya dikembalikan", {
+        description: error.message,
+      });
+      queryClient.invalidateQueries({ queryKey: ["user-projects"] });
     },
   });
 };

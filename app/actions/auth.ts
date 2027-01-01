@@ -3,6 +3,7 @@
 import { authenticator } from "otplib";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { SESSION_COOKIE, SESSION_SECONDS, createSession } from "@/lib/session";
 
 authenticator.options = {
   window: 1, 
@@ -17,12 +18,11 @@ export async function loginWithTotp(prevState: any, formData: FormData) {
   const isValid = authenticator.check(code, secret);
 
   if (isValid) {
-    const oneDay = 24 * 60 * 60 * 1000;
-
-    (await cookies()).set("admin_session", "true", {
+    (await cookies()).set(SESSION_COOKIE, createSession(), {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      expires: new Date(Date.now() + oneDay),
+      sameSite: "lax",
+      maxAge: SESSION_SECONDS,
       path: "/",
     });
 
@@ -34,6 +34,6 @@ export async function loginWithTotp(prevState: any, formData: FormData) {
 }
 
 export async function logout() {
-  (await cookies()).delete("admin_session");
+  (await cookies()).delete(SESSION_COOKIE);
   redirect("/");
 }

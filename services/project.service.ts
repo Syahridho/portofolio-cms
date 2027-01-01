@@ -26,9 +26,13 @@ export const uploadProjectImage = async (file: File): Promise<string> => {
 export const getUserProjects = async (): Promise<{
   items: UserProject[];
 } | null> => {
-  const { data, error } = await supabase.from("user_projects").select("*");
+  const { data, error } = await supabase
+    .from("user_projects")
+    .select("*")
+    .order("sort_order")
+    .order("id");
 
-  if (error) return { items: [] };
+  if (error) throw error;
 
   return {
     items: (data || []).map((row) => ({

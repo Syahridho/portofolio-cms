@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { SESSION_COOKIE, isValidSession } from "@/lib/session";
 
 export function middleware(request: NextRequest) {
-  const session = request.cookies.get("admin_session");
+  const session = isValidSession(request.cookies.get(SESSION_COOKIE)?.value);
   const pathname = request.nextUrl.pathname;
 
   if (pathname.startsWith("/dashboard")) {
@@ -34,5 +35,6 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
+  runtime: "nodejs", // jsonwebtoken tidak berjalan di Edge
   matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };
